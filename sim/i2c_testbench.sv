@@ -175,7 +175,8 @@ module tb_top;
         enable = 1'b1;
         @(negedge clock);
         enable = 1'b0;
-        @(negedge clock);
+        data_p = 8'hFF;     // dado so vale durante o enable
+	@(negedge clock);
         $display("[%0t ns] [TB] Pulso de enable enviado. busy=%b", $time, busy);
 
         wait (busy === 1'b1);
@@ -200,7 +201,8 @@ module tb_top;
         data_p = 8'h00;
 
         repeat (5) @(posedge clock);
-        reset = 1'b0;
+        @(negedge clock);
+	reset = 1'b0;
         @(posedge clock);
         $display("[%0t ns] [TB] Reset liberado. busy=%b, scl=%b, sda=%b", $time, busy, scl, sda);
 

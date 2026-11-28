@@ -68,7 +68,7 @@ logic       scl_f_pulse;  // Borda de descida do SCL (1 -> 0)
 logic       ack_addr_ok;
 logic       ack_data_ok;
 
-localparam int STOP_PREP_CYCLES = (CLK_REF / SCL_REF) / 2; // 5 us a 100 kHz
+localparam int STOP_PREP_CYCLES = ((CLK_REF / SCL_REF) * 9) / 10; // 5 us baixo + 4 us alto
 localparam int STOP_HOLD_CYCLES = (CLK_REF / SCL_REF) / 2; // 5 us a 100 kHz
 localparam int STOP_CNT_WIDTH   = $clog2((STOP_PREP_CYCLES > STOP_HOLD_CYCLES) ? STOP_PREP_CYCLES : STOP_HOLD_CYCLES);
 
@@ -129,7 +129,7 @@ always_ff @(posedge clock or posedge reset) begin
     end
 end
 
-assign enable_rise = (enable_ff1 && !enable_ff2);
+assign enable_rise = (enable && !enable_ff1);
 
 always_ff @(posedge clock or posedge reset) begin
     if (reset) begin
@@ -271,7 +271,7 @@ always_comb begin
 end
 
 assign output_enable = (current_state == SLAVE_ACK_01) || (current_state == SLAVE_ACK_02);
-assign sda           = (output_enable) ? 1'bZ : sda_o;
+assign sda = (output_enable || sda_o) ? 1'bZ : 1'b0;
 assign busy          = (current_state != IDLE);
 
 endmodule
